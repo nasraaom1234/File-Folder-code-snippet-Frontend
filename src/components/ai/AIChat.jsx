@@ -1,18 +1,33 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { askAI } from '../../api/aiApi';
-import { Send, Bot, User, Sparkles } from 'lucide-react';
+import { Send, Bot, User } from 'lucide-react';
 import AILanguageSelector from './AILanguageSelector';
 
 const AIChat = () => {
-    const [messages, setMessages] = useState([
-        { id: 1, role: 'ai', content: "Hello! I'm your AI coding assistant. I can help you with debugging, code explanation, or just general technical questions. How can I help you today?", timestamp: new Date() }
-    ]);
+    const [messages, setMessages] = useState(() => {
+        const saved = localStorage.getItem('snippet_ai_chat_history');
+        if (saved) {
+            try {
+                // Parse and convert string timestamps back to Date objects
+                const parsed = JSON.parse(saved);
+                return parsed.map(m => ({ ...m, timestamp: new Date(m.timestamp) }));
+            } catch (e) {
+                console.error("Failed to load history", e);
+            }
+        }
+        return [
+            { id: 1, role: 'ai', content: "Hello! I'm your AI coding assistant. I can help you with debugging, code explanation, or just general technical questions. How can I help you today?", timestamp: new Date() }
+        ];
+    });
+
     const [prompt, setPrompt] = useState('');
     const [loading, setLoading] = useState(false);
     const [language, setLanguage] = useState('English');
     const scrollRef = useRef(null);
 
+    // Save to localStorage whenever messages change
     useEffect(() => {
+        localStorage.setItem('snippet_ai_chat_history', JSON.stringify(messages));
         if (scrollRef.current) {
             scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
         }
@@ -33,7 +48,7 @@ const AIChat = () => {
             const aiMsg = { id: Date.now() + 1, role: 'ai', content: res.data.reply, timestamp: new Date() };
             setMessages(prev => [...prev, aiMsg]);
         } catch (error) {
-            const errorMsg = error.response?.data?.reply || "Sorry, I encountered an error connecting to the AI service. Please ensure your backend is running and GEMINI_API_KEY is valid.";
+            const errorMsg = error.response?.data?.reply || "Sorry, I encountered an error connecting to the AI service.";
             setMessages(prev => [...prev, { id: Date.now() + 1, role: 'error', content: errorMsg, timestamp: new Date() }]);
         } finally {
             setLoading(false);
@@ -49,15 +64,17 @@ const AIChat = () => {
                         <Bot size={28} />
                     </div>
                     <div>
-                        <h3 className="text-sm font-black text-white uppercase tracking-widest leading-none">Gemini AI</h3>
+                        <h3 className="text-sm font-black text-white uppercase tracking-widest leading-none">Snippet AI</h3>
                         <div className="flex items-center gap-2 mt-2">
                             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-glow shadow-emerald-500/50"></div>
-                            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest leading-none">Gemini 1.5 Flash Active</span>
+                            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest leading-none">GPT-4o Mini Active</span>
                         </div>
                     </div>
                 </div>
 
-                <AILanguageSelector current={language} onChange={setLanguage} />
+                <div className="flex items-center gap-4">
+                    <AILanguageSelector current={language} onChange={setLanguage} />
+                </div>
             </div>
 
             {/* Chat Container */}
@@ -127,11 +144,11 @@ const AIChat = () => {
                     </button>
                 </form>
                 <div className="flex items-center justify-center gap-6 mt-5 opacity-40">
-                    <span className="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em]">Gemini Powered</span>
+                    <span className="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em]">OpenAI Powered</span>
                     <div className="w-1 h-1 rounded-full bg-gray-600"></div>
                     <span className="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em]">Multilingual</span>
                     <div className="w-1 h-1 rounded-full bg-gray-600"></div>
-                    <span className="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em]">1.5 Flash</span>
+                    <span className="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em]">GPT-4o Mini</span>
                 </div>
             </div>
         </div>

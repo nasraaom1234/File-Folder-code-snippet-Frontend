@@ -1,24 +1,29 @@
 import React, { useState } from 'react';
-import { askAI } from '../../api/aiApi';
+import { improveCode } from '../../api/aiApi';
 import { Sparkles, Code, RotateCcw, Copy, Check, MessageSquare } from 'lucide-react';
 import AILanguageSelector from './AILanguageSelector';
 
 const AIImprove = () => {
-  const [code, setCode] = useState('');
-  const [improvedCode, setImprovedCode] = useState('');
+  const [code, setCode] = useState(() => localStorage.getItem('snippet_ai_improve_code') || '');
+  const [improvedCode, setImprovedCode] = useState(() => localStorage.getItem('snippet_ai_improve_result') || '');
   const [loading, setLoading] = useState(false);
   const [language, setLanguage] = useState('English');
   const [copied, setCopied] = useState(false);
+
+  // Persistence
+  React.useEffect(() => {
+    localStorage.setItem('snippet_ai_improve_code', code);
+    localStorage.setItem('snippet_ai_improve_result', improvedCode);
+  }, [code, improvedCode]);
 
   const handleImprove = async () => {
     if (!code.trim() || loading) return;
     setLoading(true);
     try {
-      const prompt = `Fadlan horumari code-kan soo socda (Please improve the following code). Provide the improved code and a brief explanation of the changes made.\n\n\`\`\`\n${code}\n\`\`\``;
-      const res = await askAI(prompt, language);
+      const res = await improveCode(code, language);
       setImprovedCode(res.data.reply);
     } catch (error) {
-      setImprovedCode(error.response?.data?.reply || "Error improving code. Please check your connection and ensure the backend is running with a valid GEMINI_API_KEY.");
+      setImprovedCode(error.response?.data?.reply || "Error improving code.");
     } finally {
       setLoading(false);
     }
@@ -39,7 +44,7 @@ const AIImprove = () => {
           </div>
           <div>
             <h2 className="text-3xl font-bold text-white tracking-tight">AI Optimizer</h2>
-            <p className="text-gray-400 mt-1 text-sm font-medium">Refactor and refine your logic with Gemini 1.5 Flash.</p>
+            <p className="text-gray-400 mt-1 text-sm font-medium">Refactor and refine your logic with OpenAI GPT.</p>
           </div>
         </div>
         <AILanguageSelector current={language} onChange={setLanguage} />
@@ -53,7 +58,10 @@ const AIImprove = () => {
               <Code size={14} className="text-cyan-500" /> Original Logic
             </label>
             <button
-              onClick={() => setCode('')}
+              onClick={() => {
+                setCode('');
+                setImprovedCode('');
+              }}
               className="text-[10px] font-black text-gray-600 hover:text-white transition-all uppercase tracking-widest flex items-center gap-2"
             >
               <RotateCcw size={12} /> Clear

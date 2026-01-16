@@ -1,14 +1,40 @@
 import React, { useState } from 'react';
 import { explainCode } from '../../api/aiApi';
-import { Zap, Code, Layout, Copy, Check, Sparkles } from 'lucide-react';
+import { createSnippet } from '../../api/snippetApi';
+import { Zap, Code, Layout, Copy, Check, Sparkles, RotateCcw, Library } from 'lucide-react';
 import AILanguageSelector from './AILanguageSelector';
 
 const AIExplain = () => {
-  const [code, setCode] = useState('');
-  const [explanation, setExplanation] = useState('');
+  const [code, setCode] = useState(() => localStorage.getItem('snippet_ai_explain_code') || '');
+  const [explanation, setExplanation] = useState(() => localStorage.getItem('snippet_ai_explain_result') || '');
   const [loading, setLoading] = useState(false);
   const [language, setLanguage] = useState('English');
   const [copied, setCopied] = useState(false);
+  const [saveLoading, setSaveLoading] = useState(false);
+
+  // Persistence
+  useEffect(() => {
+    localStorage.setItem('snippet_ai_explain_code', code);
+    localStorage.setItem('snippet_ai_explain_result', explanation);
+  }, [code, explanation]);
+
+  const handleSave = async () => {
+    if (!explanation) return;
+    setSaveLoading(true);
+    try {
+      await createSnippet({
+        title: `AI Logic: ${code.substring(0, 30)}...`,
+        code: explanation,
+        language: 'markdown',
+        tags: ['AI', 'Explanation']
+      });
+      alert('Saved to your Library! 📚');
+    } catch (error) {
+      alert('Failed to save to library.');
+    } finally {
+      setSaveLoading(false);
+    }
+  };
 
   const handleExplain = async () => {
     if (!code.trim() || loading) return;
@@ -17,7 +43,7 @@ const AIExplain = () => {
       const res = await explainCode(code, language);
       setExplanation(res.data.reply);
     } catch (error) {
-      setExplanation(error.response?.data?.reply || "Failed to generate explanation. Please check your connection and ensure the backend is running with a valid GEMINI_API_KEY.");
+      setExplanation(error.response?.data?.reply || "Failed to generate explanation.");
     } finally {
       setLoading(false);
     }
@@ -38,10 +64,22 @@ const AIExplain = () => {
           </div>
           <div>
             <h2 className="text-3xl font-bold text-white tracking-tight">Code Explainer</h2>
-            <p className="text-gray-400 mt-1 text-sm font-medium">Deep semantic analysis powered by Google Gemini.</p>
+            <p className="text-gray-400 mt-1 text-sm font-medium">Deep semantic analysis powered by OpenAI.</p>
           </div>
         </div>
-        <AILanguageSelector current={language} onChange={setLanguage} />
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => {
+              setCode('');
+              setExplanation('');
+            }}
+            className="p-3 rounded-xl bg-white/5 text-gray-400 hover:bg-red-500/10 hover:text-red-400 transition-all border border-white/10"
+            title="Clear All"
+          >
+            <RotateCcw size={20} />
+          </button>
+          <AILanguageSelector current={language} onChange={setLanguage} />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -87,15 +125,28 @@ const AIExplain = () => {
             <label className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] flex items-center gap-2">
               <Layout size={14} className="text-emerald-500" /> AI Insights
             </label>
-            {explanation && (
-              <button
-                onClick={copyToClipboard}
-                className="text-[10px] font-black text-teal-400 hover:text-white transition-all uppercase tracking-widest flex items-center gap-2"
-              >
-                {copied ? <Check size={12} /> : <Copy size={12} />}
-                {copied ? 'Copied' : 'Copy'}
-              </button>
-            )}
+            <div className="flex items-center gap-4">
+              {explanation && (
+                <>
+                  <button
+                    onClick={handleSave}
+                    disabled={saveLoading}
+                    className="text-[10px] font-black text-emerald-400 hover:text-white transition-all uppercase tracking-widest flex items-center gap-2 disabled:opacity-50"
+                  >
+                    {saveLoading ? <div className="w-3 h-3 border border-emerald-400 border-t-transparent animate-spin rounded-full"></div> : <Library size={12} />}
+                    Save to Library
+                  </button>
+                  <div className="w-[1px] h-3 bg-white/10"></div>
+                  <button
+                    onClick={copyToClipboard}
+                    className="text-[10px] font-black text-teal-400 hover:text-white transition-all uppercase tracking-widest flex items-center gap-2"
+                  >
+                    {copied ? <Check size={12} /> : <Copy size={12} />}
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </>
+              )}
+            </div>
           </div>
           <div className="relative group">
             <div className="absolute -inset-1 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-[32px] blur opacity-30 group-hover:opacity-60 transition-opacity"></div>

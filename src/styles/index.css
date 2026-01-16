@@ -1,9 +1,9 @@
+@import './glass.css';
+@import './animations.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import './glass.css';
-@import './animations.css';
 
 :root {
   --brand-primary: 16 185 129;

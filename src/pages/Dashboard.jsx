@@ -50,12 +50,7 @@ const Dashboard = () => {
                         Here's an overview of your productivity today. You have {stats.files} files and {stats.snippets} snippets saved.
                     </p>
                 </div>
-                <div className="flex items-center gap-3">
-                    <button className="glass-button px-6 py-3 rounded-xl flex items-center gap-2 text-sm font-bold shadow-xl shadow-blue-500/10">
-                        <Plus size={18} />
-                        New Project
-                    </button>
-                </div>
+             
             </div>
 
             {/* 2. Stats Grid */}
