@@ -17,7 +17,7 @@ const Sidebar = ({ isOpen }) => {
         <aside className={`glass-panel w-72 h-screen fixed left-0 top-0 transition-all duration-500 ease-in-out z-50 flex flex-col ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
             <div className="p-8">
                 <div className="flex items-center gap-3 mb-10">
-                    <img src="/src/assets/logo.svg" alt="Logo" className="h-8 w-8" />
+                    <img src="/logo.svg" alt="Logo" className="h-8 w-8" />
                     <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-cyan-400">SnippetAI</span>
                 </div>
 
