@@ -25,7 +25,7 @@ const Login = () => {
             <div className="glass-card p-8 rounded-2xl w-full max-w-md animate-scale-in relative z-10 m-4">
                 <div className="text-center mb-8">
                     <div className="flex justify-center mb-4">
-                        <img src="/src/assets/logo.svg" alt="App Logo" className="h-12 w-12 animate-float" />
+                        <img src="/logo.svg" alt="App Logo" className="h-12 w-12 animate-float" />
                         {/* Placeholder if logo doesn't exist, but we assume it does or will be handled */}
                     </div>
                     <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-cyan-500 mb-2">Project Snippet</h1>
